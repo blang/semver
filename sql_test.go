@@ -36,3 +36,15 @@ func TestScanString(t *testing.T) {
 		}
 	}
 }
+
+func TestScanInvalidVersion(t *testing.T) {
+	for _, input := range []interface{}{"not-a-version", []byte("01.2.3")} {
+		v := MustParse("1.2.3-rc.1+build")
+		if err := v.Scan(input); err == nil {
+			t.Errorf("Scan(%q) returned nil", input)
+		}
+		if got := v.String(); got != "1.2.3-rc.1+build" {
+			t.Errorf("Scan(%q) changed the receiver to %q", input, got)
+		}
+	}
+}

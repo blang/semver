@@ -6,7 +6,7 @@ import (
 )
 
 // Scan implements the database/sql.Scanner interface.
-func (v *Version) Scan(src interface{}) (err error) {
+func (v *Version) Scan(src interface{}) error {
 	var str string
 	switch src := src.(type) {
 	case string:
@@ -17,11 +17,12 @@ func (v *Version) Scan(src interface{}) (err error) {
 		return fmt.Errorf("version.Scan: cannot convert %T to string", src)
 	}
 
-	if t, err := Parse(str); err == nil {
-		*v = t
+	parsed, err := Parse(str)
+	if err != nil {
+		return err
 	}
-
-	return
+	*v = parsed
+	return nil
 }
 
 // Value implements the database/sql/driver.Valuer interface.
